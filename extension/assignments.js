@@ -32,6 +32,11 @@ const RakuAssignments = (() => {
     return deadlineTime(findDeadline(text));
   }
 
+  function deadlineUrgency(remaining) {
+    if (remaining < day) return "warning";
+    return remaining < 3 * day ? "soon" : "";
+  }
+
   function highlightDeadline(doc, cell, countdown, match, deadline) {
     const morning = Number.isFinite(deadline) && new Date(deadline + japanOffset).getUTCHours() < 12;
     cell.classList.toggle("raku-deadline-period", morning);
@@ -144,8 +149,9 @@ const RakuAssignments = (() => {
       if (node.textContent !== text) {
         node.textContent = text;
       }
-      node.classList.toggle("raku-deadline-warning", remaining < day);
-      node.classList.toggle("raku-deadline-soon", remaining >= day && remaining < 3 * day);
+      const urgency = deadlineUrgency(remaining);
+      node.classList.toggle("raku-deadline-warning", urgency === "warning");
+      node.classList.toggle("raku-deadline-soon", urgency === "soon");
       node.classList.toggle("raku-deadline-underline", remaining > 0 && remaining < day);
     }
   }
@@ -232,5 +238,5 @@ const RakuAssignments = (() => {
     }
   }
 
-  return { applyList, bindCancellation, countdownText, readDeadline, tick };
+  return { applyList, bindCancellation, countdownText, deadlineUrgency, readDeadline, tick };
 })();

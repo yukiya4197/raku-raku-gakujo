@@ -1,3 +1,8 @@
+:root {
+  --raku-deadline-soon-color: #ff8c00;
+  --raku-deadline-warning-color: #ff0000;
+}
+
 #dataTable01 tr.raku-task-submitted {
   background-color: #e5ffe5;
 }
@@ -24,12 +29,12 @@
 }
 
 #dataTable01 .raku-deadline-soon {
-  color: #ff8c00;
+  color: var(--raku-deadline-soon-color);
   font-weight: 700;
 }
 
 #dataTable01 .raku-deadline-warning {
-  color: red;
+  color: var(--raku-deadline-warning-color);
   font-weight: 700;
 }
 

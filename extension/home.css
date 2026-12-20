@@ -58,6 +58,37 @@ main.c-container .index-main-visual:has(
   background: #123375;
 }
 
+#raku-raku-home .raku-raku-home-card:has(#raku-raku-home-deadline:not([hidden])) {
+  grid-template-rows: 1fr auto auto;
+  padding-block-end: 1rem;
+}
+
+#raku-raku-home .raku-raku-home-card[data-deadline-urgency="soon"] {
+  background: var(--raku-deadline-soon-color);
+  color: #172335;
+}
+
+#raku-raku-home .raku-raku-home-card[data-deadline-urgency="warning"] {
+  background: var(--raku-deadline-warning-color);
+  color: #111;
+}
+
+#raku-raku-home .raku-raku-home-card[data-deadline-urgency]:not([data-deadline-urgency=""]):hover,
+#raku-raku-home .raku-raku-home-card[data-deadline-urgency]:not([data-deadline-urgency=""]):focus-visible {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+#raku-raku-home-deadline:not([hidden]) {
+  display: grid;
+  width: 100%;
+  border-block-start: 1px solid currentColor;
+  margin-block-start: 0.65rem;
+  padding-block-start: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
 #raku-raku-home .raku-raku-home-card:enabled {
   cursor: pointer;
 }

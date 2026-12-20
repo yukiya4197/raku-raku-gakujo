@@ -124,6 +124,14 @@ const GakujoHome = (() => {
     shortcuts.id = shortcutsId;
     const counters = [];
     const linkedButtons = [];
+    const deadlineNote = doc.createElement("span");
+    deadlineNote.id = "raku-raku-home-deadline";
+    deadlineNote.hidden = true;
+    const deadlineLabel = doc.createElement("span");
+    deadlineLabel.textContent = "最も近い締切まで";
+    const deadlineTime = doc.createElement("strong");
+    deadlineNote.append(deadlineLabel, deadlineTime);
+    let submissionButton;
     for (const [kind, label, countKey, countLabel] of [
       ["notice", "お知らせ", "unread", "未読"],
       ["submission", "課題・アンケート提出", "unsubmitted", "未提出"],
@@ -139,6 +147,10 @@ const GakujoHome = (() => {
       const labelElement = doc.createElement("span");
       labelElement.textContent = label;
       button.append(icon, labelElement);
+      if (kind === "submission") {
+        submissionButton = button;
+        button.append(deadlineNote);
+      }
       const destination = shortcutDestinations[kind];
       if (destination) {
         linkedButtons.push({ button, destination });
@@ -189,12 +201,30 @@ const GakujoHome = (() => {
       }
     }
 
+    function updateDeadline(remaining) {
+      const available = Number.isFinite(remaining);
+      deadlineNote.hidden = !available;
+      submissionButton.dataset.deadlineUrgency = available ? RakuAssignments.deadlineUrgency(remaining) : "";
+      if (!available) {
+        submissionButton.removeAttribute("aria-describedby");
+        return;
+      }
+      const minutes = Math.floor(remaining / 60000);
+      const days = Math.floor(minutes / 1440);
+      const hours = Math.floor(minutes / 60) % 24;
+      const parts = [[days, "日"], [hours, "時間"], [minutes % 60, "分"]]
+        .filter(([value]) => value > 0)
+        .map(([value, unit]) => `${value}${unit}`);
+      deadlineTime.textContent = parts.length ? `残り ${parts.join("")}` : "残り1分未満";
+      submissionButton.setAttribute("aria-describedby", deadlineNote.id);
+    }
+
     const toggle = doc.createElement("button");
     toggle.type = "button";
     toggle.className = "raku-raku-home-toggle";
     toggle.setAttribute("aria-controls", shortcutsId);
     panel.append(shortcuts, toggle);
-    return { panel, shortcuts, toggle, updateCounts, updateLinks };
+    return { panel, shortcuts, toggle, updateCounts, updateDeadline, updateLinks };
   }
 
   function mount(doc, address = doc.URL, counts) {
@@ -220,8 +250,31 @@ const GakujoHome = (() => {
       if (doc.getElementById(panelId) || doc.getElementById(shortcutsId)) {
         return false;
       }
-      const { panel, shortcuts, toggle, updateCounts, updateLinks } = createPanel(doc);
+      const { panel, shortcuts, toggle, updateCounts, updateDeadline, updateLinks } = createPanel(doc);
       let hiddenElements = [];
+      let deadlineTimer;
+
+      function refreshDeadline() {
+        doc.defaultView?.clearTimeout(deadlineTimer);
+        const now = Date.now();
+        let nearest = Infinity;
+        if (instance.isImproved) {
+          const deadlines = container.querySelectorAll(
+            "section.index-submission #submission > .submissionList_item.is-yet .deadline"
+          );
+          for (const element of deadlines) {
+            if (element.closest("[hidden], [aria-hidden='true']")) continue;
+            const due = RakuAssignments.readDeadline(element.textContent);
+            if (due > now && due < nearest) nearest = due;
+          }
+        }
+        const remaining = nearest - now;
+        updateDeadline(remaining);
+        if (Number.isFinite(remaining)) {
+          // Minute transitions include the 24h and 72h warning thresholds.
+          deadlineTimer = doc.defaultView?.setTimeout(refreshDeadline, remaining % 60000 + 1);
+        }
+      }
 
       function refresh() {
         for (const element of hiddenElements) {
@@ -233,12 +286,14 @@ const GakujoHome = (() => {
         }
         panel.classList.toggle("raku-raku-home-improved", instance.isImproved);
         updateLinks();
+        refreshDeadline();
         shortcuts.hidden = !instance.isImproved;
         toggle.textContent = instance.isImproved ? "その他の機能" : "改善版に戻る";
         toggle.setAttribute("aria-expanded", String(instance.isImproved));
       }
 
       function restore() {
+        doc.defaultView?.clearTimeout(deadlineTimer);
         for (const element of hiddenElements) {
           element.classList.remove(hiddenClass);
         }

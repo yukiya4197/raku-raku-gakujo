@@ -23,7 +23,7 @@ function startGakujoContent(doc, getAddress = () => doc.URL) {
       return false;
     }
 
-    if (target?.closest("title, .index-main-visual, .c-header-information, .c-main-menu")) {
+    if (target?.closest("title, .index-main-visual, .index-submission, .c-header-information, .c-main-menu")) {
       return true;
     }
     if (record.type !== "childList") {
