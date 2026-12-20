@@ -122,6 +122,10 @@ const GakujoHome = (() => {
 
     const shortcuts = doc.createElement("div");
     shortcuts.id = shortcutsId;
+    const heading = doc.createElement("h2");
+    heading.className = "raku-raku-home-heading";
+    heading.textContent = "ホーム";
+    shortcuts.append(heading);
     const counters = [];
     const linkedButtons = [];
     const deadlineNote = doc.createElement("span");
