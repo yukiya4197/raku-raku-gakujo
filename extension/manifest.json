@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "学情ホーム改善（試験版）",
+  "version": "0.0.13",
+  "description": "静岡大学の学務情報システムのホームと学習時の表示を改善する非公式の試験版です。",
+  "content_scripts": [
+    {
+      "matches": ["https://gakujo.shizuoka.ac.jp/lcu-web/*"],
+      "css": ["home.css", "study-tools.css"],
+      "js": ["home.js", "content.js", "assignments.js", "academic.js", "preview.js", "study-tools.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://idp.shizuoka.ac.jp/*"],
+      "js": ["consent.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
