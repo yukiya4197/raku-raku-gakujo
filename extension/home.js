@@ -34,6 +34,19 @@ const GakujoHome = (() => {
     return containers.length === 1 ? containers[0] : null;
   }
 
+  function readUnreadCount(doc) {
+    const badges = Array.from(
+      doc.querySelectorAll("header.c-header .c-header-information .c-header-information-badge")
+    ).filter(badge => !badge.closest("[hidden], [aria-hidden='true']"));
+    if (badges.length !== 1) {
+      return undefined;
+    }
+
+    const text = badges[0].textContent.normalize("NFKC").trim();
+    const value = /^\d+$/.test(text) ? Number(text) : undefined;
+    return Number.isSafeInteger(value) ? value : undefined;
+  }
+
   function readUnsubmittedCount(container) {
     const main = container.closest("main.c-container");
     const banners = Array.from(
@@ -193,7 +206,7 @@ const GakujoHome = (() => {
         return false;
       }
       const resolvedCounts = {
-        unread: counts?.unread,
+        unread: counts?.unread ?? readUnreadCount(doc),
         unsubmitted: counts?.unsubmitted ?? readUnsubmittedCount(container)
       };
       if (instance?.container === container && instance.panel.parentNode === container) {
