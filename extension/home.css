@@ -24,6 +24,7 @@ main.c-container .index-main-visual:has(
 }
 
 #raku-raku-home-shortcuts {
+  container-type: inline-size;
   display: grid;
   gap: clamp(1rem, 2vw, 1.75rem);
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -52,16 +53,16 @@ main.c-container .index-main-visual:has(
   box-sizing: border-box;
   color: #fff;
   display: grid;
-  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+  font-size: clamp(1.375rem, 2.4cqi, 1.75rem);
   font-weight: 700;
-  grid-template-rows: 1fr auto;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
   justify-items: center;
-  line-height: 1.45;
+  line-height: 1.25;
   min-height: 11rem;
   min-width: 0;
   opacity: 1;
   overflow-wrap: anywhere;
-  padding: 2.5rem 1rem 2.625rem;
+  padding: 0 1rem;
   position: relative;
 }
 
@@ -70,19 +71,44 @@ main.c-container .index-main-visual:has(
   background: #123375;
 }
 
-#raku-raku-home .raku-raku-home-card:has(#raku-raku-home-deadline:not([hidden])) {
-  grid-template-rows: 1fr auto auto;
-  padding-block-end: 1rem;
+.raku-raku-home-card-details {
+  align-self: start;
+  display: grid;
+  grid-row: 3;
+  margin-block-start: clamp(0.5rem, 1.5vw, 1.5rem);
+  row-gap: 0.375rem;
 }
 
 #raku-raku-home .raku-raku-home-card[data-deadline-urgency="soon"] {
-  background: var(--raku-deadline-soon-color);
+  background: #F0EB1B;
   color: #172335;
 }
 
 #raku-raku-home .raku-raku-home-card[data-deadline-urgency="warning"] {
-  background: var(--raku-deadline-warning-color);
-  color: #111;
+  background: #db0324;
+  color: #fff;
+}
+
+@property --raku-warning-phase {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes raku-warning-cycle {
+  to {
+    --raku-warning-phase: 360deg;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #raku-raku-home .raku-raku-home-card[data-deadline-urgency="warning"] {
+    /* A quarter-cycle shift makes the sine start at its darkest point. */
+    background-color: color-mix(
+      in srgb, #db0324 calc((1 + sin(var(--raku-warning-phase) - 90deg)) * 50%), #ab1229
+    );
+    animation: raku-warning-cycle 1.5s linear infinite;
+  }
 }
 
 #raku-raku-home .raku-raku-home-card[data-deadline-urgency]:not([data-deadline-urgency=""]):hover,
@@ -92,13 +118,13 @@ main.c-container .index-main-visual:has(
 
 #raku-raku-home-deadline:not([hidden]) {
   display: grid;
-  width: 100%;
-  border-block-start: 1px solid currentColor;
-  margin-block-start: 0.65rem;
-  padding-block-start: 0.4rem;
-  font-size: 0.875rem;
+  font-size: 15px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+}
+
+#raku-raku-home-deadline > span {
+  font-size: 13px;
 }
 
 #raku-raku-home .raku-raku-home-card:enabled {
@@ -111,7 +137,7 @@ main.c-container .index-main-visual:has(
   box-sizing: border-box;
   color: #fff;
   display: grid;
-  font-size: 1.125rem;
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
   inset-block-start: 0.75rem;
   inset-inline-end: 0.75rem;
@@ -126,6 +152,7 @@ main.c-container .index-main-visual:has(
 
 .raku-raku-home-icon {
   align-self: center;
+  grid-row: 2;
   box-sizing: border-box;
   display: block;
   font-size: clamp(1.4rem, 4vw, 1.8rem);
@@ -248,13 +275,9 @@ main.c-container .index-main-visual:has(
   outline-offset: 3px;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 60rem) {
   #raku-raku-home-shortcuts {
     grid-template-columns: 1fr;
     max-inline-size: 24rem;
-  }
-
-  #raku-raku-home .raku-raku-home-card {
-    padding: 1rem;
   }
 }

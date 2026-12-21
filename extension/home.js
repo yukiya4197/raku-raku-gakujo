@@ -149,11 +149,15 @@ const GakujoHome = (() => {
       icon.className = `raku-raku-home-icon raku-raku-home-icon--${kind}`;
       icon.setAttribute("aria-hidden", "true");
       const labelElement = doc.createElement("span");
+      labelElement.className = "raku-raku-home-card-label";
       labelElement.textContent = label;
-      button.append(icon, labelElement);
+      const details = doc.createElement("span");
+      details.className = "raku-raku-home-card-details";
+      details.append(labelElement);
+      button.append(icon, details);
       if (kind === "submission") {
         submissionButton = button;
-        button.append(deadlineNote);
+        details.append(deadlineNote);
       }
       const destination = shortcutDestinations[kind];
       if (destination) {
@@ -195,7 +199,7 @@ const GakujoHome = (() => {
       for (const { button, badge, label, countKey, countLabel } of counters) {
         const count = counts?.[countKey];
         const isKnown = Number.isSafeInteger(count) && count >= 0;
-        badge.textContent = isKnown ? String(count) : "";
+        badge.textContent = isKnown ? `${countLabel} ${count}件` : "";
         badge.hidden = !isKnown;
         if (isKnown) {
           button.setAttribute("aria-label", `${label}、${countLabel}${count}件`);
@@ -207,19 +211,16 @@ const GakujoHome = (() => {
 
     function updateDeadline(remaining) {
       const available = Number.isFinite(remaining);
+      const urgency = available ? RakuAssignments.deadlineUrgency(remaining) : "";
       deadlineNote.hidden = !available;
-      submissionButton.dataset.deadlineUrgency = available ? RakuAssignments.deadlineUrgency(remaining) : "";
+      submissionButton.dataset.deadlineUrgency = urgency;
       if (!available) {
         submissionButton.removeAttribute("aria-describedby");
         return;
       }
-      const minutes = Math.floor(remaining / 60000);
-      const days = Math.floor(minutes / 1440);
-      const hours = Math.floor(minutes / 60) % 24;
-      const parts = [[days, "日"], [hours, "時間"], [minutes % 60, "分"]]
-        .filter(([value]) => value > 0)
-        .map(([value, unit]) => `${value}${unit}`);
-      deadlineTime.textContent = parts.length ? `残り ${parts.join("")}` : "残り1分未満";
+      const label = urgency === "warning" ? "締切間近" : "最も近い締切まで";
+      if (deadlineLabel.textContent !== label) deadlineLabel.textContent = label;
+      deadlineTime.textContent = RakuAssignments.countdownText(remaining);
       submissionButton.setAttribute("aria-describedby", deadlineNote.id);
     }
 
@@ -275,8 +276,8 @@ const GakujoHome = (() => {
         const remaining = nearest - now;
         updateDeadline(remaining);
         if (Number.isFinite(remaining)) {
-          // Minute transitions include the 24h and 72h warning thresholds.
-          deadlineTimer = doc.defaultView?.setTimeout(refreshDeadline, remaining % 60000 + 1);
+          const nextSecond = ((remaining - 1) % 1000) + 1;
+          deadlineTimer = doc.defaultView?.setTimeout(refreshDeadline, nextSecond);
         }
       }
 
